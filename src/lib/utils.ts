@@ -345,12 +345,19 @@ const SEASON_RETURNS = "03-01";
 
 export type SeasonStatus = "open" | "soon" | "closed";
 
-// Today's date in Montreal as "YYYY-MM-DD". Client-only components use this;
-// anything server-prerendered must use the `off-season:` CSS variant instead.
+// Today's date in Montreal as "YYYY-MM-DD", for API routes and client-only
+// components; anything server-prerendered must use the `off-season:` CSS
+// variant instead. Built from parts because the "en-CA" locale's date format
+// has changed between ICU versions, and every season comparison depends on it.
 export function montrealToday(): string {
-  return new Date().toLocaleDateString("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Toronto",
-  });
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((p) => p.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
 export function isOffSeason(today: string): boolean {

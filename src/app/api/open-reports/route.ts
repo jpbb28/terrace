@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { logError } from "@/lib/logger";
+import { montrealToday } from "@/lib/utils";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -8,7 +9,9 @@ const supabase = createClient(
 );
 
 export async function GET() {
-  const today = new Date().toISOString().split("T")[0];
+  // Montreal date, not UTC: after 7-8 PM local, UTC is already tomorrow, which
+  // dated evening "open now" reports a day late.
+  const today = montrealToday();
 
   // Canonical table holds only approved live data — submissions queue (and
   // any pending/rejected/withdrawn rows) lives in terrace_season_date_submissions

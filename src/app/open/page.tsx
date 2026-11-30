@@ -8,6 +8,7 @@ import { useLang } from "@/lib/LanguageContext";
 import {
   isOffSeason,
   isOpenNow,
+  montrealToday,
   seasonStatus,
   SeasonStatus,
   uuid,
@@ -295,9 +296,7 @@ export default function OpenPage() {
   async function handleSubmit() {
     if (!formTerrace || submitting) return;
     const openingDate =
-      dateMode === "today"
-        ? (data?.today ?? new Date().toISOString().split("T")[0])
-        : customDate;
+      dateMode === "today" ? (data?.today ?? montrealToday()) : customDate;
     if (dateMode === "date" && !customDate) return;
 
     setSubmitting(true);
@@ -392,12 +391,13 @@ export default function OpenPage() {
     );
 
     if (res.ok) {
-      setData((prev) => {
-        if (!prev) return prev;
-        const next = { ...prev.official };
-        delete next[terraceId];
-        return { ...prev, official: next };
-      });
+      // Re-read the live list. A pending submission was never in it, and if
+      // an approved one was withdrawn the server has recomputed (or removed)
+      // the row, so dropping the terrace locally would hide a real record.
+      fetch("/api/open-reports")
+        .then((r) => r.json())
+        .then(setData)
+        .catch(() => {});
       setUndoable((prev) => {
         const next = new Map(prev);
         next.delete(terraceId);
