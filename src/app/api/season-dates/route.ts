@@ -2,7 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { logError } from "@/lib/logger";
 import { notify } from "@/lib/notify";
-import { sendBotMessage } from "@/lib/discord";
+import {
+  sendBotMessage,
+  editBotMessage,
+  getBotMessageContent,
+  statusLine,
+} from "@/lib/discord";
 import { terraces } from "@/data/terraces";
 
 const supabase = createClient(
@@ -201,7 +206,7 @@ export async function DELETE(req: NextRequest) {
 
   const { data: submission, error: fetchError } = await supabase
     .from("terrace_season_date_submissions")
-    .select("id, terrace_id, status")
+    .select("id, terrace_id, status, discord_message_id")
     .eq("undo_token", token)
     .maybeSingle();
 
@@ -219,11 +224,16 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  const withdrawnAt = new Date().toISOString();
+  const terraceName =
+    terraces.find((t) => t.id === submission.terrace_id)?.name ??
+    submission.terrace_id;
+
   const { error: updateError } = await supabase
     .from("terrace_season_date_submissions")
     .update({
       status: "withdrawn",
-      decided_at: new Date().toISOString(),
+      decided_at: withdrawnAt,
       decided_by: "submitter",
     })
     .eq("id", submission.id);
@@ -252,12 +262,10 @@ export async function DELETE(req: NextRequest) {
       await supabase.from("terrace_season_dates").upsert(
         {
           terrace_id: submission.terrace_id,
-          terrace_name:
-            terraces.find((t) => t.id === submission.terrace_id)?.name ??
-            submission.terrace_id,
+          terrace_name: terraceName,
           opening_date: nextApproved.opening_date,
           closing_date: nextApproved.closing_date,
-          updated_at: nextApproved.decided_at ?? new Date().toISOString(),
+          updated_at: nextApproved.decided_at ?? withdrawnAt,
         },
         { onConflict: "terrace_id" },
       );
@@ -267,6 +275,20 @@ export async function DELETE(req: NextRequest) {
         .delete()
         .eq("terrace_id", submission.terrace_id);
     }
+  }
+
+  // Disarm the approval message. Without this the Approve/Reject buttons stay
+  // live on a submission the submitter already pulled back, and clicking
+  // Approve days later just returns a confusing "Already withdrawn".
+  // Appending the verdict needs READ_MESSAGE_HISTORY; if we can't read the
+  // original body we still strip the buttons, which is the part that matters.
+  if (submission.discord_message_id) {
+    const original = await getBotMessageContent(submission.discord_message_id);
+    const note = statusLine("withdrawn", "submitter", withdrawnAt, terraceName);
+    await editBotMessage(submission.discord_message_id, {
+      ...(original ? { content: `${original}\n\n${note}` } : {}),
+      components: [],
+    });
   }
 
   return NextResponse.json({ ok: true });

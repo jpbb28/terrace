@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Set on <html> by OFF_SEASON_SCRIPT (src/lib/utils.ts) Nov 1 to end of Feb. */
+@custom-variant off-season (&:where([data-off-season] *));
+
 :root {
   --background: #faf6f1;
   --foreground: #2c2418;

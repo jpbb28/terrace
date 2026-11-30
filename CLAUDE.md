@@ -226,9 +226,21 @@ Submissions from the `/open` page no longer go live immediately. Pipeline:
 
 **Submitter identity**: every browser persists a UUID at `localStorage.terrace_submitter_id` and sends it with each submission. Lets the Discord message tag conflicts as "same submitter resubmitting" vs "different person disagrees" without requiring login or email.
 
-**Submitter undo** (`DELETE /api/season-dates?token=…`) marks the queue row as `withdrawn` (audit-preserving). If the withdrawn submission was the source of the live canonical row, the API recomputes canonical from the next-most-recent approved submission for that terrace, or removes canonical entirely if there isn't one.
+**Submitter undo** (`DELETE /api/season-dates?token=…`) marks the queue row as `withdrawn` (audit-preserving). If the withdrawn submission was the source of the live canonical row, the API recomputes canonical from the next-most-recent approved submission for that terrace, or removes canonical entirely if there isn't one. It then **disarms the Discord approval message** (`editBotMessage`, buttons stripped + a `🚫 Withdrawn by submitter` footer appended). Before this the buttons stayed live forever on a withdrawn row, so Approve days later just returned an unexplained "Already withdrawn". Appending the footer needs `READ_MESSAGE_HISTORY`; without it the edit still strips the buttons and only the footer is lost.
 
-**Stale Discord buttons**: each Discord message references a specific submission UUID, so resubmissions always create a new row with new buttons. Old buttons either still work (against the original submission) or fall through to "already decided" — they never accidentally affect a different row.
+**Withdraw feedback in the UI**: the `/open` toast is status-driven (`submitted` → `withdrawing` → `withdrawn`/`failed`). It used to render identically before and after a successful withdraw and kept its 6s fade timer, so submitters saw no response and hammered Withdraw (five clicks in five seconds, Sept 9 2026 — clicks 2-5 no-oped because the token was already cleared). Any new toast action must change the toast's visible state on success.
+
+**Stale Discord buttons**: each Discord message references a specific submission UUID, so resubmissions always create a new row with new buttons — old buttons never accidentally affect a different row. A click on an already-resolved submission no longer just complains: `/api/discord/interactions` repairs the message in place (type 7 `UPDATE_MESSAGE` with the real verdict footer and no buttons), which covers the case where the withdraw-time edit failed.
+
+### Season calendar and off-season mode
+
+Canonical rows have no year column and the form never sends a closing date, so before Nov 2026 every approved row read as "open" forever (all 28 still showed open on Nov 29). Season status now comes from one helper, `seasonStatus()` in `src/lib/utils.ts`, used by both `/open` and `TerraceDetail`:
+
+- A row only covers the season it opened in. With no `closing_date` it counts as closed after **Oct 31** of that year. A row opened after Oct 31 (a winter terrace) runs to Oct 31 of the next year.
+- Statuses are `open` / `soon` (opening date in the future) / `closed`. `/open` lists closed rows under **"Last season"** with "Opened Apr 18, 2026", sorted by month-day under "Opens soonest" so last year's earliest openers lead. `TerraceDetail` shows the same "Opened …" line plus the report link.
+- **Off-season is Nov 1 to end of Feb** (`isOffSeason()`). During it the green "What's open this season?" buttons (homepage desktop + mobile bar, `SiteNav`) are hidden, `/open` swaps its subtitle for a "season's over" banner, and the "Open now" filter is dropped. The hamburger-menu link stays so the page is still reachable. The page itself is kept year-round: it still gets ~5% of pageviews in Oct/Nov, mostly direct landings.
+- **Hours-based "open" is also suppressed off-season**, because daily hours say nothing about whether a terrace is set up for winter: the homepage "Open now" toggle (search pill + mobile `FilterBar`) is hidden, `TerraceDetail`'s hours row reads "Closed · For the season" (weekly schedule still expandable) unless the terrace has an `open` season report, and map popups show "CLOSED · For the season". `TerraceDetail` and `Map` only ever render client-side, so they check `isOffSeason(montrealToday())` at render; anything prerendered must use the CSS variant.
+- **Why a `<head>` script and not a render-time check**: pages are statically generated, so a date check during render freezes at build time, and a client-side check either mismatches on hydration or shifts layout. `OFF_SEASON_SCRIPT` (inlined in `layout.tsx`, mirrors `isOffSeason`) sets `data-off-season` on `<html>` before first paint, and the `off-season:` Tailwind variant (`globals.css`) keys off it. Use `off-season:hidden` / `hidden off-season:flex` for any season-only UI. The dates live in two constants at the top of the helper block; change them there and both the script and the helpers follow.
 
 ### Discord setup (one-time)
 
@@ -238,7 +250,7 @@ Done at https://discord.com/developers/applications:
 2. Bot tab → reset token → save as `DISCORD_BOT_TOKEN`.
 3. General Information → copy Public Key as `DISCORD_PUBLIC_KEY`.
 4. General Information → set **Interactions Endpoint URL** = `https://terrasseseason.com/api/discord/interactions`. Discord pings the URL once on save; our route responds to type-1 PINGs. Save will fail if the route is not yet deployed.
-5. OAuth2 → URL Generator → scopes `bot`, permissions `Send Messages` + `View Channel`. Use the generated URL to invite the bot to the admin server.
+5. OAuth2 → URL Generator → scopes `bot`, permissions `Send Messages` + `View Channel` + `Read Message History`. Use the generated URL to invite the bot to the admin server. `Read Message History` is what lets a withdraw append its footer to the original approval message rather than only stripping the buttons.
 6. Right-click the approval channel → Copy Channel ID → save as `DISCORD_APPROVAL_CHANNEL_ID`.
 
 All four env vars (`DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPROVAL_CHANNEL_ID`, plus the existing `DISCORD_WEBHOOK_URL` which still drives generic notifications) need to be set in `.env.local` and in Vercel.

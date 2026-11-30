@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/lib/LanguageContext";
 import { FavoritesProvider } from "@/lib/favorites";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { OFF_SEASON_SCRIPT } from "@/lib/utils";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -133,8 +134,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: OFF_SEASON_SCRIPT }} />
         <link
           rel="preconnect"
           href="https://mnrpyixjrjoqiecfsibg.supabase.co"

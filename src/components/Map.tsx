@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Terrace } from "@/lib/types";
-import { getHoursStatus } from "@/lib/utils";
+import { getHoursStatus, isOffSeason, montrealToday } from "@/lib/utils";
 
 const FALLBACK_CENTER: [number, number] = [45.5152, -73.58];
 
@@ -145,7 +145,10 @@ function TerracePopup({
   onViewDetails?: (id: string) => void;
 }) {
   const map = useMap();
-  const hours = getHoursStatus(t);
+  // Map is client-only (no SSR), so a render-time date check is safe here.
+  const hours = isOffSeason(montrealToday())
+    ? { open: false, qualifier: "For the season" }
+    : getHoursStatus(t);
   const [activePhoto, setActivePhoto] = useState(0);
   const touchStartX = useRef(0);
   const photo = t.photos?.[activePhoto];

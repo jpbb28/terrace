@@ -334,3 +334,45 @@ export function formatHours(
     return `${dayStr}: ${label}`;
   });
 }
+
+// Terrace season calendar. Every season report is tied to the year it opened:
+// with no reported closing date it counts as closed after Oct 31, so last
+// year's reports never read as "open" this year. Nov 1 to the end of February
+// is the off-season: the "What's open this season?" buttons are hidden and
+// /open leads with last season's dates.
+const SEASON_LAST_DAY = "10-31";
+const SEASON_RETURNS = "03-01";
+
+export type SeasonStatus = "open" | "soon" | "closed";
+
+// Today's date in Montreal as "YYYY-MM-DD". Client-only components use this;
+// anything server-prerendered must use the `off-season:` CSS variant instead.
+export function montrealToday(): string {
+  return new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Toronto",
+  });
+}
+
+export function isOffSeason(today: string): boolean {
+  const md = today.slice(5);
+  return md > SEASON_LAST_DAY || md < SEASON_RETURNS;
+}
+
+export function seasonStatus(
+  record: { opening_date: string; closing_date: string | null },
+  today: string,
+): SeasonStatus {
+  if (record.opening_date > today) return "soon";
+  const year = Number(record.opening_date.slice(0, 4));
+  // A report dated after Oct 31 (a winter terrace) runs into next year's season.
+  const endYear =
+    record.opening_date.slice(5) > SEASON_LAST_DAY ? year + 1 : year;
+  const lastDay = record.closing_date ?? `${endYear}-${SEASON_LAST_DAY}`;
+  return lastDay < today ? "closed" : "open";
+}
+
+// Inlined in the root layout's <head> so it runs before first paint. Pages are
+// statically generated, so deciding this during render would freeze it at
+// build time; setting an attribute here keeps it current with no hydration
+// mismatch or flash. Pairs with the `off-season:` Tailwind variant.
+export const OFF_SEASON_SCRIPT = `try{var d=new Date(),m=("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);if(m>"${SEASON_LAST_DAY}"||m<"${SEASON_RETURNS}")document.documentElement.setAttribute("data-off-season","")}catch(e){}`;

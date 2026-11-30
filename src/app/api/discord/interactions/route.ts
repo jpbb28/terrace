@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { logError } from "@/lib/logger";
-import { verifyInteractionSignature } from "@/lib/discord";
+import { verifyInteractionSignature, statusLine } from "@/lib/discord";
 import { terraces } from "@/data/terraces";
 
 const supabase = createClient(
@@ -90,7 +90,9 @@ async function handleButton(interaction: DiscordInteraction) {
   // copy its data to canonical.
   const { data: submission, error: fetchError } = await supabase
     .from("terrace_season_date_submissions")
-    .select("id, terrace_id, opening_date, closing_date, status")
+    .select(
+      "id, terrace_id, terrace_name, opening_date, closing_date, status, decided_at, decided_by",
+    )
     .eq("id", submissionId)
     .maybeSingle();
 
@@ -101,9 +103,26 @@ async function handleButton(interaction: DiscordInteraction) {
   if (!submission) {
     return ephemeral(`Submission not found: \`${submissionId}\``);
   }
+
+  const terraceName =
+    terraces.find((t) => t.id === submission.terrace_id)?.name ??
+    submission.terrace_name ??
+    submission.terrace_id;
+
+  // Already resolved — usually the submitter withdrew it, which disarms the
+  // message from /api/season-dates DELETE. If that edit failed (or Discord
+  // served a cached copy) the buttons can linger, so repair the message here
+  // rather than leaving the admin clicking a dead button.
   if (submission.status !== "pending") {
-    return ephemeral(
-      `Already ${submission.status}. The buttons on the original message should already be gone — refresh Discord.`,
+    const note = statusLine(
+      submission.status,
+      submission.decided_by,
+      submission.decided_at ?? new Date().toISOString(),
+      terraceName,
+    );
+    const original = interaction.message?.content ?? "";
+    return updateMessage(
+      original.includes(note) ? original : `${original}\n\n${note}`,
     );
   }
 
@@ -126,10 +145,6 @@ async function handleButton(interaction: DiscordInteraction) {
     });
     return ephemeral(`Database error: ${updateError.message}`);
   }
-
-  const terraceName =
-    terraces.find((t) => t.id === submission.terrace_id)?.name ??
-    submission.terrace_id;
 
   if (action === "approve") {
     const { error: upsertError } = await supabase
@@ -155,19 +170,18 @@ async function handleButton(interaction: DiscordInteraction) {
     }
   }
 
-  const verb = action === "approve" ? "Approved" : "Rejected";
-  const icon = action === "approve" ? "✅" : "❌";
-  const stamp = decidedAt.replace("T", " ").slice(0, 16);
   const original = interaction.message?.content ?? "";
-  const updatedContent = `${original}\n\n${icon} **${verb}** by ${actor} — ${terraceName} _(${stamp} UTC)_`;
+  return updateMessage(
+    `${original}\n\n${statusLine(newStatus, actor, decidedAt, terraceName)}`,
+  );
+}
 
-  // Type 7 = UPDATE_MESSAGE: Discord replaces the original message with this.
+// Type 7 = UPDATE_MESSAGE: Discord replaces the original message with this and
+// drops the buttons, so a resolved submission can't be clicked again.
+function updateMessage(content: string) {
   return NextResponse.json({
     type: 7,
-    data: {
-      content: updatedContent,
-      components: [],
-    },
+    data: { content, components: [] },
   });
 }
 

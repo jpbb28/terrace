@@ -510,7 +510,7 @@ export default function Home() {
         {/* Season open CTA */}
         <Link
           href="/open"
-          className="ml-6 shrink-0 text-xs px-4 py-2 rounded-full bg-green-700 text-white hover:bg-green-800 transition-colors font-medium whitespace-nowrap shadow-sm"
+          className="ml-6 shrink-0 text-xs px-4 py-2 rounded-full bg-green-700 text-white hover:bg-green-800 transition-colors font-medium whitespace-nowrap shadow-sm off-season:hidden"
         >
           {lang === "fr"
             ? "Terrasses ouvertes cette saison"
@@ -566,7 +566,7 @@ export default function Home() {
             >
               <button
                 onClick={() => setNeighborhoodOpen(!neighborhoodOpen)}
-                className={`flex items-center gap-1.5 px-4 h-full border-r border-border text-sm whitespace-nowrap transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 h-full border-r border-border off-season:border-r-0 text-sm whitespace-nowrap transition-colors cursor-pointer ${
                   neighborhoods.length > 0
                     ? "text-foreground font-medium"
                     : "text-muted hover:text-foreground"
@@ -623,10 +623,11 @@ export default function Home() {
               )}
             </div>
 
-            {/* Segment 3: Open now toggle */}
+            {/* Segment 3: Open now toggle (hidden off-season: hours say
+                nothing about whether a terrace is set up for the winter) */}
             <button
               onClick={() => setOpenNow(!openNow)}
-              className={`flex items-center gap-1.5 px-4 h-full rounded-r-full text-sm whitespace-nowrap transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-4 h-full rounded-r-full text-sm whitespace-nowrap transition-colors cursor-pointer off-season:hidden ${
                 openNow
                   ? "bg-accent text-white font-medium"
                   : "text-muted hover:text-foreground"
@@ -1095,7 +1096,7 @@ export default function Home() {
           {!selectedTerrace && (
             <Link
               href="/open"
-              className="-mx-4 flex items-center justify-center gap-1.5 py-1.5 mt-2 mb-2 bg-green-700/[0.07] border-y border-green-700/12 text-[11px] font-medium text-green-800"
+              className="-mx-4 flex items-center justify-center gap-1.5 py-1.5 mt-2 mb-2 bg-green-700/[0.07] border-y border-green-700/12 text-[11px] font-medium text-green-800 off-season:hidden"
             >
               {lang === "fr"
                 ? "Terrasses ouvertes cette saison"

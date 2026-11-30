@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { terraces } from "@/data/terraces";
 import { useLang } from "@/lib/LanguageContext";
-import { isOpenNow, uuid } from "@/lib/utils";
+import {
+  isOffSeason,
+  isOpenNow,
+  seasonStatus,
+  SeasonStatus,
+  uuid,
+} from "@/lib/utils";
+import { Snowflake } from "lucide-react";
 import { Terrace } from "@/lib/types";
 import Logo from "@/components/Logo";
 
@@ -18,7 +25,6 @@ interface SeasonData {
 }
 
 type SortKey = "opens_soonest" | "az" | "near_me";
-type StatusKey = "open" | "soon" | "closed";
 
 const NEIGHBORHOODS = [
   "Ahuntsic",
@@ -50,7 +56,7 @@ const NEIGHBORHOODS = [
   "West Island",
 ];
 
-const STATUS_ORDER: Record<StatusKey, number> = {
+const STATUS_ORDER: Record<SeasonStatus, number> = {
   open: 0,
   soon: 1,
   closed: 2,
@@ -73,12 +79,8 @@ function haversineKm(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function getStatus(terraceId: string, data: SeasonData): StatusKey {
-  const { opening_date, closing_date } = data.official[terraceId];
-  const today = data.today;
-  if (opening_date > today) return "soon";
-  if (closing_date && closing_date < today) return "closed";
-  return "open";
+function getStatus(terraceId: string, data: SeasonData): SeasonStatus {
+  return seasonStatus(data.official[terraceId], data.today);
 }
 
 // Persistent anonymous submitter ID. Stable per browser, sent with every
@@ -96,11 +98,11 @@ function getOrCreateSubmitterId(): string {
   }
 }
 
-function formatDate(dateStr: string, lang: string): string {
+function formatDate(dateStr: string, lang: string, withYear = false): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(
     lang === "fr" ? "fr-CA" : "en-CA",
-    { month: "short", day: "numeric" },
+    { month: "short", day: "numeric", ...(withYear && { year: "numeric" }) },
   );
 }
 
@@ -136,10 +138,14 @@ export default function OpenPage() {
   // Toast that fires after a successful submission. `terraceName`/`terraceId`
   // identify which submission it's for (so the Withdraw button knows what to
   // undo). `visible` drives the opacity transition; we keep the toast in the
-  // DOM briefly after fade so the transition completes.
+  // DOM briefly after fade so the transition completes. `status` tracks the
+  // withdraw round-trip — without it the toast looked identical before and
+  // after a successful withdraw, so submitters kept tapping Withdraw thinking
+  // nothing had happened.
   const [toast, setToast] = useState<{
     terraceId: string;
     terraceName: string;
+    status: "submitted" | "withdrawing" | "withdrawn" | "failed";
     visible: boolean;
   } | null>(null);
 
@@ -152,6 +158,29 @@ export default function OpenPage() {
   const [undoFailed, setUndoFailed] = useState<Set<string>>(new Set());
 
   const [formPopping, setFormPopping] = useState(false);
+
+  // Fade-then-unmount timers for the toast, held so a withdraw mid-countdown
+  // can restart them instead of letting the toast vanish mid-action.
+  const toastTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const scheduleToastDismiss = useCallback((terraceId: string, ms: number) => {
+    toastTimers.current.forEach(clearTimeout);
+    toastTimers.current = [
+      setTimeout(
+        () =>
+          setToast((prev) =>
+            prev?.terraceId === terraceId ? { ...prev, visible: false } : prev,
+          ),
+        ms,
+      ),
+      setTimeout(
+        () => setToast((prev) => (prev?.terraceId === terraceId ? null : prev)),
+        ms + 500,
+      ),
+    ];
+  }, []);
+
+  useEffect(() => () => toastTimers.current.forEach(clearTimeout), []);
 
   const neighborhoodRef = useRef<HTMLDivElement>(null);
   const filtersDropdownRef = useRef<HTMLDivElement>(null);
@@ -312,13 +341,13 @@ export default function OpenPage() {
 
       // Show the confirmation toast, then fade it out after 6s and unmount
       // shortly after the fade so it doesn't linger in the DOM.
-      setToast({ terraceId: tid, terraceName: tname, visible: true });
-      setTimeout(() => {
-        setToast((prev) => (prev ? { ...prev, visible: false } : prev));
-      }, 6000);
-      setTimeout(() => {
-        setToast((prev) => (prev?.terraceId === tid ? null : prev));
-      }, 6500);
+      setToast({
+        terraceId: tid,
+        terraceName: tname,
+        status: "submitted",
+        visible: true,
+      });
+      scheduleToastDismiss(tid, 6000);
     }
 
     setSubmitting(false);
@@ -333,9 +362,22 @@ export default function OpenPage() {
       return n;
     });
 
+    // Freeze the toast on this terrace for the duration of the round-trip so
+    // it can't fade out while the request is in flight.
+    setToast((prev) =>
+      prev?.terraceId === terraceId
+        ? { ...prev, status: "withdrawing", visible: true }
+        : prev,
+    );
+    toastTimers.current.forEach(clearTimeout);
+
     const token = undoTokens.get(terraceId);
     if (!token) {
       setUndoFailed((s) => new Set(s).add(terraceId));
+      setToast((prev) =>
+        prev?.terraceId === terraceId ? { ...prev, status: "failed" } : prev,
+      );
+      scheduleToastDismiss(terraceId, 8000);
       setUndoing((s) => {
         const n = new Set(s);
         n.delete(terraceId);
@@ -375,8 +417,18 @@ export default function OpenPage() {
           localStorage.setItem("submitted_dates", JSON.stringify(saved));
         }
       } catch {}
+      setToast((prev) =>
+        prev?.terraceId === terraceId
+          ? { ...prev, status: "withdrawn", visible: true }
+          : prev,
+      );
+      scheduleToastDismiss(terraceId, 4000);
     } else {
       setUndoFailed((s) => new Set(s).add(terraceId));
+      setToast((prev) =>
+        prev?.terraceId === terraceId ? { ...prev, status: "failed" } : prev,
+      );
+      scheduleToastDismiss(terraceId, 8000);
     }
 
     setUndoing((s) => {
@@ -394,15 +446,28 @@ export default function OpenPage() {
     if (selectedNeighborhoods.length > 0) {
       list = list.filter((t) => selectedNeighborhoods.includes(t.neighborhood));
     }
-    if (openForSeason) list = list.filter((t) => isOpenNow(t) === true);
+    if (openForSeason)
+      list = list.filter(
+        (t) => getStatus(t.id, data) === "open" && isOpenNow(t) === true,
+      );
     if (dogFriendly) list = list.filter((t) => t.dogFriendly);
     if (covered) list = list.filter((t) => t.covered);
 
     if (sort === "opens_soonest") {
+      // Upcoming openings by date; past seasons by month-day, so whoever
+      // opened earliest last year (a decent guess for this year) leads.
+      const key = (id: string, s: SeasonStatus) => {
+        const d = data.official[id].opening_date;
+        return s === "soon" ? d : s === "closed" ? d.slice(5) : "";
+      };
       list.sort((a, b) => {
-        const sa = STATUS_ORDER[getStatus(a.id, data)];
-        const sb = STATUS_ORDER[getStatus(b.id, data)];
-        return sa !== sb ? sa - sb : a.name.localeCompare(b.name);
+        const sa = getStatus(a.id, data);
+        const sb = getStatus(b.id, data);
+        if (sa !== sb) return STATUS_ORDER[sa] - STATUS_ORDER[sb];
+        return (
+          key(a.id, sa).localeCompare(key(b.id, sb)) ||
+          a.name.localeCompare(b.name)
+        );
       });
     } else if (sort === "az") {
       list.sort((a, b) => a.name.localeCompare(b.name));
@@ -442,6 +507,7 @@ export default function OpenPage() {
     (covered ? 1 : 0);
 
   const today = data?.today ?? "";
+  const offSeason = today !== "" && isOffSeason(today);
 
   return (
     <div className="min-h-screen bg-background">
@@ -457,9 +523,40 @@ export default function OpenPage() {
           aria-live="polite"
         >
           <div className="flex items-center gap-3 bg-foreground text-white px-4 py-3 rounded-lg shadow-lg">
-            <span className="text-base leading-none shrink-0">✅</span>
+            <span className="text-base leading-none shrink-0">
+              {toast.status === "withdrawn"
+                ? "🚫"
+                : toast.status === "failed"
+                  ? "⚠️"
+                  : "✅"}
+            </span>
             <p className="text-sm flex-1 min-w-0">
-              {lang === "fr" ? (
+              {toast.status === "withdrawn" ? (
+                lang === "fr" ? (
+                  <>
+                    Retiré. Votre signalement pour{" "}
+                    <strong>{toast.terraceName}</strong> n&apos;a pas été
+                    soumis.
+                  </>
+                ) : (
+                  <>
+                    Withdrawn. Your report for{" "}
+                    <strong>{toast.terraceName}</strong> was not submitted.
+                  </>
+                )
+              ) : toast.status === "failed" ? (
+                lang === "fr" ? (
+                  <>
+                    Impossible de retirer votre signalement pour{" "}
+                    <strong>{toast.terraceName}</strong>.
+                  </>
+                ) : (
+                  <>
+                    Could not withdraw your report for{" "}
+                    <strong>{toast.terraceName}</strong>.
+                  </>
+                )
+              ) : lang === "fr" ? (
                 <>
                   Merci ! Votre soumission pour{" "}
                   <strong>{toast.terraceName}</strong> sera publiée après
@@ -473,12 +570,23 @@ export default function OpenPage() {
                 </>
               )}
             </p>
-            <button
-              onClick={() => handleUndo(toast.terraceId)}
-              className="text-xs underline whitespace-nowrap hover:text-red-300 transition-colors cursor-pointer shrink-0"
-            >
-              {lang === "fr" ? "Retirer" : "Withdraw"}
-            </button>
+            {toast.status !== "withdrawn" && (
+              <button
+                onClick={() => handleUndo(toast.terraceId)}
+                disabled={toast.status === "withdrawing"}
+                className="text-xs underline whitespace-nowrap hover:text-red-300 transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-default disabled:no-underline"
+              >
+                {toast.status === "withdrawing"
+                  ? "…"
+                  : toast.status === "failed"
+                    ? lang === "fr"
+                      ? "Réessayer"
+                      : "Retry"
+                    : lang === "fr"
+                      ? "Retirer"
+                      : "Withdraw"}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -505,7 +613,9 @@ export default function OpenPage() {
           <h1 className="font-display text-3xl font-bold mb-3">
             {t.openPageTitle}
           </h1>
-          <p className="text-muted text-sm max-w-lg">
+          {/* Swapped by the off-season CSS variant (set before paint), so the
+              hero doesn't jump when season data arrives. */}
+          <p className="text-muted text-sm max-w-lg off-season:hidden">
             {t.openPageSubtitle}{" "}
             <button
               onClick={scrollToForm}
@@ -514,6 +624,20 @@ export default function OpenPage() {
               {t.openPageSubtitleCta}
             </button>
           </p>
+          <div className="hidden off-season:flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 max-w-lg">
+            <Snowflake className="w-4 h-4 text-muted shrink-0 mt-0.5" />
+            <p className="text-sm text-muted">
+              {lang === "fr"
+                ? "La saison des terrasses est terminée pour la plupart des établissements. Voici quand chaque terrasse a ouvert la saison dernière, pour vous donner une idée de son retour au printemps. Vous connaissez déjà une date ?"
+                : "Terrace season is over for most of the city. Below is when each terrace opened last season, a rough guide to when it'll be back in the spring. Already know a date?"}{" "}
+              <button
+                onClick={scrollToForm}
+                className="text-accent font-semibold hover:underline cursor-pointer"
+              >
+                {lang === "fr" ? "Signalez-la." : "Report it."}
+              </button>
+            </p>
+          </div>
         </div>
 
         {/* Sort + filters */}
@@ -655,11 +779,16 @@ export default function OpenPage() {
               {filtersDropdownOpen && (
                 <div className="absolute top-full mt-1.5 left-0 bg-white rounded-xl border border-border shadow-lg py-1.5 min-w-[190px] z-30">
                   {[
-                    {
-                      label: lang === "fr" ? "Ouvert maintenant" : "Open now",
-                      checked: openForSeason,
-                      toggle: () => setOpenForSeason((v) => !v),
-                    },
+                    ...(offSeason
+                      ? []
+                      : [
+                          {
+                            label:
+                              lang === "fr" ? "Ouvert maintenant" : "Open now",
+                            checked: openForSeason,
+                            toggle: () => setOpenForSeason((v) => !v),
+                          },
+                        ]),
                     {
                       label: t.dogFriendly,
                       checked: dogFriendly,
@@ -721,7 +850,7 @@ export default function OpenPage() {
             const canUndo = undoable.has(terrace.id);
             const isUndoing = undoing.has(terrace.id);
             const undoError = undoFailed.has(terrace.id);
-            const openNow = isOpenNow(terrace) === true;
+            const openNow = status === "open" && isOpenNow(terrace) === true;
             const types = terrace.terraceType ?? [];
 
             return (
@@ -755,10 +884,16 @@ export default function OpenPage() {
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent">
                       {terrace.neighborhood}
                     </span>
-                    {official && official.opening_date > today && (
+                    {status === "soon" && (
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700">
                         {lang === "fr" ? "Ouvre le" : "Opens"}{" "}
                         {formatDate(official.opening_date, lang)}
+                      </span>
+                    )}
+                    {status === "closed" && (
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-foreground/[0.06] text-muted">
+                        {lang === "fr" ? "Ouverte le" : "Opened"}{" "}
+                        {formatDate(official.opening_date, lang, true)}
                       </span>
                     )}
                   </div>
@@ -807,8 +942,15 @@ export default function OpenPage() {
           const openingSoon = sortedList.filter(
             (t) => getStatus(t.id, data) === "soon",
           );
+          const lastSeason = sortedList.filter(
+            (t) => getStatus(t.id, data) === "closed",
+          );
 
-          if (alreadyOpen.length === 0 && openingSoon.length === 0) {
+          if (
+            alreadyOpen.length === 0 &&
+            openingSoon.length === 0 &&
+            lastSeason.length === 0
+          ) {
             return (
               <div className="py-10 text-center mb-12">
                 <p className="text-3xl mb-2">☀️</p>
@@ -839,6 +981,15 @@ export default function OpenPage() {
                     {openingSoon.length})
                   </h2>
                   <div className="space-y-2">{openingSoon.map(renderCard)}</div>
+                </div>
+              )}
+              {lastSeason.length > 0 && (
+                <div>
+                  <h2 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">
+                    {lang === "fr" ? "La saison dernière" : "Last season"} (
+                    {lastSeason.length})
+                  </h2>
+                  <div className="space-y-2">{lastSeason.map(renderCard)}</div>
                 </div>
               )}
             </div>

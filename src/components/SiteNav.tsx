@@ -83,7 +83,7 @@ export default function SiteNav({
         {/* Season open CTA */}
         <Link
           href="/open"
-          className="ml-6 shrink-0 text-xs px-4 py-2 rounded-full bg-green-700 text-white hover:bg-green-800 transition-colors font-medium whitespace-nowrap shadow-sm"
+          className="ml-6 shrink-0 text-xs px-4 py-2 rounded-full bg-green-700 text-white hover:bg-green-800 transition-colors font-medium whitespace-nowrap shadow-sm off-season:hidden"
         >
           {effLang === "fr"
             ? "Terrasses ouvertes cette saison"

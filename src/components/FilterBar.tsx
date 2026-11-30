@@ -421,7 +421,7 @@ export default function FilterBar({
               <div className="px-3 pt-3 pb-1 text-[10px] font-semibold text-muted uppercase tracking-wider border-t border-border mt-1">
                 {t.filters}
               </div>
-              <label className="flex items-center gap-2.5 px-3 py-2 hover:bg-foreground/[0.04] cursor-pointer transition-colors">
+              <label className="flex items-center gap-2.5 px-3 py-2 hover:bg-foreground/[0.04] cursor-pointer transition-colors off-season:hidden">
                 <input
                   type="checkbox"
                   checked={openNow}

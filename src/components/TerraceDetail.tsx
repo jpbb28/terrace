@@ -6,7 +6,14 @@ import Link from "next/link";
 import { Terrace } from "@/lib/types";
 import { useLang } from "@/lib/LanguageContext";
 import { cuisineTypeFR } from "@/lib/i18n";
-import { getHoursStatus, getDaysSchedule, slugify } from "@/lib/utils";
+import {
+  getHoursStatus,
+  getDaysSchedule,
+  isOffSeason,
+  montrealToday,
+  seasonStatus,
+  slugify,
+} from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import ReviewSection from "@/components/ReviewSection";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -47,6 +54,11 @@ export default function TerraceDetail({
       .then(({ data }) => setSeasonData(data ?? null))
       .catch(() => setSeasonData(null));
   }, [terrace.id]);
+
+  const season =
+    seasonData && seasonData !== "loading"
+      ? seasonStatus(seasonData, montrealToday())
+      : null;
 
   const typeLabels: Record<string, string> = {
     sidewalk: t.sidewalk,
@@ -289,7 +301,12 @@ export default function TerraceDetail({
             />
           ) : null}
           {terrace.openingPeriods?.length ? (
-            <HoursItem terrace={terrace} />
+            <HoursItem
+              terrace={terrace}
+              closedForSeason={
+                isOffSeason(montrealToday()) && season !== "open"
+              }
+            />
           ) : terrace.openingHours ? (
             <InfoItem label={t.hours} value={terrace.openingHours} />
           ) : null}
@@ -391,34 +408,34 @@ export default function TerraceDetail({
 
         {/* Season status */}
         {seasonData !== "loading" && (
-          <div className="pb-4 border-b border-border flex items-center justify-between mb-4">
-            {seasonData ? (
+          <div className="pb-4 border-b border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
+            {seasonData &&
               (() => {
-                const today = new Date().toISOString().split("T")[0];
-                const isOpen =
-                  seasonData.opening_date <= today &&
-                  (!seasonData.closing_date ||
-                    seasonData.closing_date >= today);
                 const openDate = new Date(
                   seasonData.opening_date + "T12:00:00",
                 ).toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", {
                   month: "long",
                   day: "numeric",
+                  ...(season === "closed" && { year: "numeric" }),
                 });
-                return isOpen ? (
+                return season === "open" ? (
                   <span className="flex items-center gap-2 text-sm font-medium text-green-700">
                     <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
                     {lang === "fr"
                       ? "Ouverte cette saison"
                       : "Open this season"}
                   </span>
-                ) : (
+                ) : season === "soon" ? (
                   <span className="text-sm text-muted">
                     {lang === "fr" ? "Ouvre le" : "Opens"} {openDate}
                   </span>
+                ) : (
+                  <span className="text-sm text-muted">
+                    {lang === "fr" ? "Ouverte le" : "Opened"} {openDate}
+                  </span>
                 );
-              })()
-            ) : (
+              })()}
+            {(!seasonData || season === "closed") && (
               <Link
                 href={`/open?report=${encodeURIComponent(terrace.id)}`}
                 className="flex items-center gap-1.5 text-xs text-muted hover:text-accent transition-colors group"
@@ -532,13 +549,28 @@ function Tag({ label }: { label: string }) {
   );
 }
 
-function HoursItem({ terrace }: { terrace: Terrace }) {
+function HoursItem({
+  terrace,
+  closedForSeason,
+}: {
+  terrace: Terrace;
+  closedForSeason: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
   const { t, lang } = useLang();
-  const status = getHoursStatus(terrace, lang);
+  const hours = getHoursStatus(terrace, lang);
   const schedule = getDaysSchedule(terrace.openingPeriods, lang);
 
-  if (!status) return null;
+  if (!hours) return null;
+
+  // Off-season the weekly schedule stays viewable, but the live line can't
+  // claim "Open" from hours alone.
+  const status = closedForSeason
+    ? {
+        open: false,
+        qualifier: lang === "fr" ? "Pour la saison" : "For the season",
+      }
+    : hours;
 
   return (
     <div className="col-span-2 rounded-xl bg-foreground/[0.03] border border-border overflow-hidden">
