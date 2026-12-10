@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Playfair_Display, DM_Sans, Lora } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/lib/LanguageContext";
 import { FavoritesProvider } from "@/lib/favorites";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -150,7 +149,6 @@ export default function RootLayout({
             <FavoritesProvider>{children}</FavoritesProvider>
           </LanguageProvider>
         </ErrorBoundary>
-        <Analytics />
       </body>
     </html>
   );

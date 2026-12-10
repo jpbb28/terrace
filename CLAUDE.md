@@ -202,6 +202,8 @@ Full schema in memory file `supabase_schema.md`. Tables:
 
 **Data API grants (new tables)**: as of Oct 30 2026 Supabase no longer auto-grants anon/authenticated access on `public` tables. Every new table that should be reachable via supabase-js / PostgREST needs an explicit `GRANT ... TO anon, authenticated, service_role` in the same migration that creates it. Pattern lives in `supabase/migrations/20260515000000_explicit_data_api_grants.sql`. If a route returns PostgREST error code `42501`, a grant is missing. `shared_lists` (migration `20260525000000_shared_lists.sql`) is the locked-down variant: RLS enabled, **no** anon/authenticated grants, `grant all ... to service_role` only — both create and read go through server code using `SUPABASE_SERVICE_KEY` (`src/lib/supabaseAdmin.ts`).
 
+Vercel Web Analytics was removed on 2026-12-10 because it duplicated PostHog. Each pageview was also a CDN request against the Vercel team's 1M-a-month free tier, which starts 2027-02-09. Don't re-add it.
+
 ## Analytics event tracking (`terrace_events`)
 
 Frontend usage events are written by `trackEvent(terraceId, eventType)` in `src/lib/analytics.ts`. The canonical list of event types is the `EventType` union at the top of that file: `view`, `website_click`, `directions`, `phone_click`, `instagram`, `share`, `card_click`, `map_marker_click`.
