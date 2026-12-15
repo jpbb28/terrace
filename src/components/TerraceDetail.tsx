@@ -593,7 +593,7 @@ function HoursItem({
         {status.qualifier && (
           <>
             <span className="text-foreground/25 text-sm">·</span>
-            <span className="text-sm text-foreground/60">
+            <span className="text-sm text-foreground/70">
               {status.qualifier}
             </span>
           </>
@@ -621,7 +621,7 @@ function HoursItem({
             <div
               key={dayName}
               className={`flex justify-between gap-4 text-xs ${
-                isToday ? "font-semibold text-foreground" : "text-foreground/55"
+                isToday ? "font-semibold text-foreground" : "text-foreground/70"
               }`}
             >
               <span className="shrink-0">{dayName}</span>

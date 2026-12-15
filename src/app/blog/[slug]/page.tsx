@@ -39,7 +39,9 @@ export default async function BlogPost({ params }: Props) {
           pageLang="en"
           altHref={`/fr/blog/${slug}`}
         />
-        <BlogPostContent post={post} />
+        <main>
+          <BlogPostContent post={post} />
+        </main>
       </div>
     </>
   );

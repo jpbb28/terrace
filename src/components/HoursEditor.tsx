@@ -67,6 +67,7 @@ export default function HoursEditor({ value, onChange }: Props) {
                 type="button"
                 role="switch"
                 aria-checked={d.open}
+                aria-label={`${day}: open`}
                 onClick={() => update(i, { open: !d.open })}
                 className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   d.open ? "bg-accent" : "bg-foreground/20"
@@ -91,14 +92,14 @@ export default function HoursEditor({ value, onChange }: Props) {
                     <span className="text-sm text-muted">Open 24 hours</span>
                   ) : (
                     <>
-                      <TimeSelect value={d.openTime} onChange={(v) => update(i, { openTime: v })} />
+                      <TimeSelect label={`${day} opening time`} value={d.openTime} onChange={(v) => update(i, { openTime: v })} />
                       <span className="text-muted text-xs shrink-0">—</span>
-                      <TimeSelect value={d.closeTime} onChange={(v) => update(i, { closeTime: v })} />
+                      <TimeSelect label={`${day} closing time`} value={d.closeTime} onChange={(v) => update(i, { closeTime: v })} />
                     </>
                   )}
                   <div className="flex items-center gap-1.5 ml-auto shrink-0">
-                    <Pill active={d.is24h} onClick={() => update(i, { is24h: !d.is24h })}>24h</Pill>
-                    <Pill onClick={() => {
+                    <Pill active={d.is24h} label={`${day}: open 24 hours`} onClick={() => update(i, { is24h: !d.is24h })}>24h</Pill>
+                    <Pill label={`Copy ${day}'s hours to all days`} onClick={() => {
                       const src = value[i];
                       onChange(value.map((_, idx) => (idx === i ? src : { ...src })));
                     }}>Copy to all</Pill>
@@ -114,13 +115,13 @@ export default function HoursEditor({ value, onChange }: Props) {
                   <span className="text-sm text-muted">Open 24 hours</span>
                 ) : (
                   <>
-                    <TimeSelect value={d.openTime} onChange={(v) => update(i, { openTime: v })} />
+                    <TimeSelect label={`${day} opening time`} value={d.openTime} onChange={(v) => update(i, { openTime: v })} />
                     <span className="text-muted text-xs shrink-0">—</span>
-                    <TimeSelect value={d.closeTime} onChange={(v) => update(i, { closeTime: v })} />
+                    <TimeSelect label={`${day} closing time`} value={d.closeTime} onChange={(v) => update(i, { closeTime: v })} />
                   </>
                 )}
-                <Pill active={d.is24h} onClick={() => update(i, { is24h: !d.is24h })}>24h</Pill>
-                <Pill onClick={() => {
+                <Pill active={d.is24h} label={`${day}: open 24 hours`} onClick={() => update(i, { is24h: !d.is24h })}>24h</Pill>
+                <Pill label={`Copy ${day}'s hours to all days`} onClick={() => {
                   const src = value[i];
                   onChange(value.map((_, idx) => (idx === i ? src : { ...src })));
                 }}>Copy to all</Pill>
@@ -134,9 +135,10 @@ export default function HoursEditor({ value, onChange }: Props) {
   );
 }
 
-function TimeSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function TimeSelect({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <select
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="text-sm bg-card border border-border rounded-lg px-2 py-1.5 focus:outline-none focus:border-accent transition-colors cursor-pointer"
@@ -151,18 +153,22 @@ function TimeSelect({ value, onChange }: { value: string; onChange: (v: string) 
 function Pill({
   children,
   onClick,
-  active = false,
+  active,
+  label,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   active?: boolean;
+  label?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
       className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-        active
+        active === true
           ? "bg-accent text-white border-accent"
           : "border-border text-muted hover:border-accent hover:text-accent"
       }`}

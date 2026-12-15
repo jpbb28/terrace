@@ -58,6 +58,17 @@ src/
 - `npm run build` — Production build
 - `npm start` — Start production server
 
+## Accessibility (WCAG 2.2 AA, audited 2026-12-14)
+
+Checked with axe-core in Chrome on every page type, desktop and phone. Keep it passing:
+
+- **Text colours.** `--muted` (#6f604c), `--accent` (#ab4d30) and `--olive` (#5c6b42) were darkened to reach 4.5:1 on the cream backgrounds. `--warm` (#d4913b) is too light for text: use `text-warm-ink` (#8a5a1c) for warm-coloured text and keep `text-warm`/`bg-warm` for fills. Body text no lighter than `text-foreground/70`; don't use `text-muted-light` or `text-muted/xx` for text. Big decorative numbers (`aria-hidden`) on /blog are exempt.
+- **Links inside sentences are underlined** (`underline underline-offset-2`), not marked by colour alone.
+- **Every page has one `<main>`.** Pages using `SiteNav` wrap their content in `<main>`; `SiteNav` renders both bars as `<header>`, and its "Terrasse Season" brand is a `<p>` so the page's own title is the only `<h1>`.
+- **Form fields are labelled.** `Field` in /submit wraps its control in a `<label>` (pass `group` for a set of checkboxes: it becomes a `fieldset`/`legend`). `HoursEditor`'s switches, time selects and pills carry `aria-label`s with the day's name. Search boxes have an `aria-label`.
+- **No controls inside the card button.** `TerraceCard`'s "Submit one" photo link sits in an overlay beside the button (a link inside a button is invalid and breaks screen readers).
+- **Focus is visible.** Anything with `outline-none` needs `focus-visible:ring-2 focus-visible:ring-accent/40` or a focus border.
+
 ## Key Decisions
 
 - **Supabase is live** — Used for reviews. Plan: expand to submissions, PostGIS geo queries in v2.

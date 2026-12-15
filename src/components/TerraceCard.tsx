@@ -38,10 +38,10 @@ export default function TerraceCard({
 
   const typeConfig: Record<TerraceType, { label: string; color: string }> = {
     sidewalk: { label: t.sidewalk, color: "bg-olive-soft text-olive" },
-    rooftop: { label: t.rooftop, color: "bg-warm-soft text-warm" },
+    rooftop: { label: t.rooftop, color: "bg-warm-soft text-warm-ink" },
     backyard: { label: t.backyard, color: "bg-olive-soft text-olive" },
     courtyard: { label: t.courtyard, color: "bg-accent-soft text-accent" },
-    balcony: { label: t.balcony, color: "bg-warm-soft text-warm" },
+    balcony: { label: t.balcony, color: "bg-warm-soft text-warm-ink" },
     garden: { label: t.garden, color: "bg-olive-soft text-olive" },
     plaza: { label: t.plaza, color: "bg-accent-soft text-accent" },
   };
@@ -142,18 +142,6 @@ export default function TerraceCard({
               className="w-full bg-gradient-to-br from-warm-soft via-accent-soft to-olive-soft flex flex-col items-center justify-center gap-1.5"
               style={{ paddingTop: "62.5%", position: "relative" }}
             >
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-3">
-                <p className="text-[10px] text-muted text-center leading-snug">
-                  {t.noPhotoYet}
-                </p>
-                <Link
-                  href={`/submit?edit=${terrace.id}#photos`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-[10px] text-accent hover:underline font-medium"
-                >
-                  {t.submitPhoto}
-                </Link>
-              </div>
             </div>
           )}
 
@@ -182,7 +170,7 @@ export default function TerraceCard({
             )}
 
             {/* Description */}
-            <p className="text-[11px] text-foreground/55 leading-snug line-clamp-2 mb-1.5">
+            <p className="text-[11px] text-foreground/70 leading-snug line-clamp-2 mb-1.5">
               {lang === "fr" && terrace.descriptionFr
                 ? terrace.descriptionFr
                 : terrace.description}
@@ -206,13 +194,31 @@ export default function TerraceCard({
                 </span>
               )}
               {terrace.heated && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-warm-soft text-warm">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-warm-soft text-warm-ink">
                   {t.heated}
                 </span>
               )}
             </div>
           </div>
         </button>
+        {terrace.photos.length === 0 && (
+          <div
+            className="absolute inset-x-0 top-0 z-[4] pointer-events-none"
+            style={{ paddingTop: "62.5%" }}
+          >
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-3">
+              <p className="text-[10px] text-muted text-center leading-snug">
+                {t.noPhotoYet}
+              </p>
+              <Link
+                href={`/submit?edit=${terrace.id}#photos`}
+                className="pointer-events-auto text-[10px] text-accent underline font-medium"
+              >
+                {t.submitPhoto}
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -289,16 +295,7 @@ export default function TerraceCard({
             )}
           </div>
         ) : (
-          <div className="w-full h-36 bg-gradient-to-br from-warm-soft via-accent-soft to-olive-soft flex flex-col items-center justify-center gap-1.5">
-            <p className="text-xs text-muted text-center">{t.noPhotoYet}</p>
-            <Link
-              href={`/submit?edit=${terrace.id}#photos`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-xs text-accent hover:underline font-medium"
-            >
-              {t.submitPhoto}
-            </Link>
-          </div>
+          <div className="w-full h-36 bg-gradient-to-br from-warm-soft via-accent-soft to-olive-soft" />
         )}
         <div className="p-4">
           <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -333,7 +330,7 @@ export default function TerraceCard({
             )}
           </p>
 
-          <p className="text-xs text-foreground/60 mb-3 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-foreground/70 mb-3 line-clamp-2 leading-relaxed">
             {lang === "fr" && terrace.descriptionFr
               ? terrace.descriptionFr
               : terrace.description}
@@ -356,13 +353,24 @@ export default function TerraceCard({
               </span>
             )}
             {terrace.heated && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-warm-soft text-warm">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-warm-soft text-warm-ink">
                 {t.heated}
               </span>
             )}
           </div>
         </div>
       </button>
+      {terrace.photos.length === 0 && (
+        <div className="absolute inset-x-0 top-0 h-36 z-[4] pointer-events-none flex flex-col items-center justify-center gap-1.5">
+          <p className="text-xs text-muted text-center">{t.noPhotoYet}</p>
+          <Link
+            href={`/submit?edit=${terrace.id}#photos`}
+            className="pointer-events-auto text-xs text-accent underline font-medium"
+          >
+            {t.submitPhoto}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

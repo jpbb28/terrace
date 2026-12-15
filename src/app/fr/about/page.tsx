@@ -20,7 +20,9 @@ export default function AboutPageFr() {
   return (
     <div className="min-h-screen bg-background">
       <SiteNav back="/fr" pageLang="fr" altHref="/about" />
-      <AboutContent />
+      <main>
+        <AboutContent />
+      </main>
     </div>
   );
 }

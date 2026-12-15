@@ -249,7 +249,7 @@ function TerracePopup({
         </p>
 
         {/* Neighborhood · cuisine */}
-        <p style={{ fontSize: 11, color: "#9c8b78", marginBottom: 7 }}>
+        <p style={{ fontSize: 11, color: "#6f604c", marginBottom: 7 }}>
           {t.neighborhood}
           {t.cuisineType ? ` · ${t.cuisineType}` : ""}
         </p>
@@ -280,7 +280,7 @@ function TerracePopup({
               {hours.open ? "OPEN" : "CLOSED"}
             </span>
             {hours.qualifier && (
-              <span style={{ fontSize: 11, color: "#9c8b78" }}>
+              <span style={{ fontSize: 11, color: "#6f604c" }}>
                 {hours.qualifier}
               </span>
             )}
@@ -298,7 +298,7 @@ function TerracePopup({
             }}
           >
             <StarRating rating={t.googleRating} />
-            <span style={{ fontSize: 11, color: "#9c8b78" }}>
+            <span style={{ fontSize: 11, color: "#6f604c" }}>
               {t.googleRating.toFixed(1)}
               {t.googleReviewCount
                 ? ` (${t.googleReviewCount.toLocaleString()})`

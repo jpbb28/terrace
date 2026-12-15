@@ -510,7 +510,7 @@ export default function OpenPage() {
   const offSeason = today !== "" && isOffSeason(today);
 
   return (
-    <div className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
       {/* Submission confirmation toast. Centered both horizontally and
           vertically in the viewport. Width caps at max-w-md but always
           leaves 1rem of gutter so it can't overflow narrow screens. */}
@@ -619,7 +619,7 @@ export default function OpenPage() {
             {t.openPageSubtitle}{" "}
             <button
               onClick={scrollToForm}
-              className="text-accent font-semibold hover:underline cursor-pointer"
+              className="text-accent font-semibold underline underline-offset-2 cursor-pointer"
             >
               {t.openPageSubtitleCta}
             </button>
@@ -632,7 +632,7 @@ export default function OpenPage() {
                 : "Terrace season is over for most of the city. Below is when each terrace opened last season, a rough guide to when it'll be back in the spring. Already know a date?"}{" "}
               <button
                 onClick={scrollToForm}
-                className="text-accent font-semibold hover:underline cursor-pointer"
+                className="text-accent font-semibold underline underline-offset-2 cursor-pointer"
               >
                 {lang === "fr" ? "Signalez-la." : "Report it."}
               </button>
@@ -712,7 +712,7 @@ export default function OpenPage() {
                     <div className="px-3 py-1.5 border-b border-border">
                       <button
                         onClick={() => setSelectedNeighborhoods([])}
-                        className="text-[11px] text-accent hover:underline cursor-pointer"
+                        className="text-[11px] text-accent underline underline-offset-2 cursor-pointer"
                       >
                         {lang === "fr" ? "Tout effacer" : "Clear all"}
                       </button>
@@ -1012,7 +1012,9 @@ export default function OpenPage() {
 
           {/* Step 1: pick terrace */}
           <div className="mb-4">
-            <label className="text-xs font-semibold text-muted-light uppercase tracking-wide block mb-1.5">
+            <label
+              htmlFor="open-terrace-search"
+              className="text-xs font-semibold text-muted uppercase tracking-wide block mb-1.5">
               {lang === "fr" ? "Quelle terrasse?" : "Which terrace?"}
             </label>
             <div ref={formRef} className="relative">
@@ -1078,7 +1080,8 @@ export default function OpenPage() {
                           ? "Chercher par nom..."
                           : "Search by name..."
                       }
-                      className="flex-1 bg-transparent outline-none text-foreground placeholder:text-muted-light"
+                      id="open-terrace-search"
+                      className="flex-1 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-md text-foreground placeholder:text-muted"
                       style={{ fontSize: "16px" }}
                     />
                     {formSearch && (
@@ -1156,9 +1159,9 @@ export default function OpenPage() {
           {formTerrace && (
             <>
               <div className="mb-5">
-                <label className="text-xs font-semibold text-muted-light uppercase tracking-wide block mb-2">
+                <p className="text-xs font-semibold text-muted uppercase tracking-wide block mb-2">
                   {lang === "fr" ? "Date d'ouverture" : "Opening date"}
-                </label>
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setDateMode("today")}
@@ -1233,20 +1236,20 @@ export default function OpenPage() {
           {lang === "fr" ? (
             <>
               La terrasse n&apos;est pas dans la liste ?{" "}
-              <Link href="/submit" className="text-accent hover:underline">
+              <Link href="/submit" className="text-accent underline underline-offset-2">
                 Soumettez-la ici.
               </Link>
             </>
           ) : (
             <>
               Don&apos;t see a terrace in our list?{" "}
-              <Link href="/submit" className="text-accent hover:underline">
+              <Link href="/submit" className="text-accent underline underline-offset-2">
                 Submit it here.
               </Link>
             </>
           )}
         </p>
       </div>
-    </div>
+    </main>
   );
 }

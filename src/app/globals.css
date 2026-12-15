@@ -11,14 +11,15 @@
   --card-solid: #fffcf8;
   --border: rgba(188, 164, 134, 0.25);
   --border-strong: rgba(188, 164, 134, 0.45);
-  --accent: #c45d3e;
-  --accent-hover: #a84a2f;
+  --accent: #ab4d30;
+  --accent-hover: #8f3f27;
   --accent-soft: rgba(196, 93, 62, 0.12);
   --warm: #d4913b;
   --warm-soft: rgba(212, 145, 59, 0.12);
-  --olive: #6b7c4e;
+  --warm-ink: #8a5a1c;
+  --olive: #5c6b42;
   --olive-soft: rgba(107, 124, 78, 0.12);
-  --muted: #9c8b78;
+  --muted: #6f604c;
   --muted-light: #c4b5a4;
   --sidebar-bg: rgba(250, 246, 241, 0.82);
   --shadow-warm: rgba(44, 36, 24, 0.08);
@@ -38,6 +39,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-warm: var(--warm);
   --color-warm-soft: var(--warm-soft);
+  --color-warm-ink: var(--warm-ink);
   --color-olive: var(--olive);
   --color-olive-soft: var(--olive-soft);
   --color-muted: var(--muted);
@@ -237,7 +239,7 @@ body {
 }
 
 .terrace-marker-wrapper.active .terrace-marker-label {
-  color: #c45d3e;
+  color: var(--accent);
   text-shadow:
     -1px -1px 0 rgba(255, 255, 255, 0.95),
     1px -1px 0 rgba(255, 255, 255, 0.95),

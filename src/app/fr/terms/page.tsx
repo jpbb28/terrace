@@ -20,7 +20,9 @@ export default function TermsPageFr() {
   return (
     <div className="min-h-screen bg-background">
       <SiteNav back="/fr" pageLang="fr" altHref="/terms" />
-      <TermsContent />
+      <main>
+        <TermsContent />
+      </main>
     </div>
   );
 }

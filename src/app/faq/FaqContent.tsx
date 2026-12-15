@@ -37,7 +37,7 @@ export default function FaqContent() {
             {faq.link && (
               <Link
                 href={lp(faq.link.href)}
-                className="inline-block mt-2 text-xs text-accent hover:underline font-medium"
+                className="inline-block mt-2 text-xs text-accent underline underline-offset-2 font-medium"
               >
                 {faq.link.label}
               </Link>
@@ -52,7 +52,7 @@ export default function FaqContent() {
             {lang === "fr" ? "Écris-nous à " : "Email us at "}
             <a
               href="mailto:hello@terrasseseason.com"
-              className="text-accent hover:underline font-medium"
+              className="text-accent underline underline-offset-2 font-medium"
             >
               hello@terrasseseason.com
             </a>
@@ -61,7 +61,7 @@ export default function FaqContent() {
               href="https://instagram.com/terrasseseason"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-accent hover:underline font-medium"
+              className="text-accent underline underline-offset-2 font-medium"
             >
               Instagram (@terrasseseason)
             </a>

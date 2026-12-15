@@ -43,7 +43,7 @@ export default function BlogIndexContent() {
           <div className="h-px flex-1 bg-border" />
         </div>
         <p
-          className="mt-5 text-[16px] leading-[1.8] text-foreground/60"
+          className="mt-5 text-[16px] leading-[1.8] text-foreground/70"
           style={loraStyle}
         >
           {lang === "fr"
@@ -74,7 +74,7 @@ export default function BlogIndexContent() {
         </h2>
 
         <p
-          className="text-[16px] leading-[1.8] text-foreground/65 mb-6"
+          className="text-[16px] leading-[1.8] text-foreground/70 mb-6"
           style={loraStyle}
         >
           {lang === "fr" ? featured.descriptionFr : featured.description}
@@ -110,7 +110,7 @@ export default function BlogIndexContent() {
             >
               {/* Number column */}
               <div className="flex-none pt-1">
-                <span className="font-display text-[1.6rem] font-bold text-foreground/10 group-hover:text-accent/20 transition-colors duration-200 select-none tabular-nums">
+                <span aria-hidden="true" className="font-display text-[1.6rem] font-bold text-foreground/10 group-hover:text-accent/20 transition-colors duration-200 select-none tabular-nums">
                   {String(idx + 2).padStart(2, "0")}
                 </span>
               </div>
@@ -124,12 +124,12 @@ export default function BlogIndexContent() {
                   {lang === "fr" ? post.titleFr : post.title}
                 </h2>
                 <p
-                  className="text-[15px] leading-[1.75] text-foreground/60"
+                  className="text-[15px] leading-[1.75] text-foreground/70"
                   style={loraStyle}
                 >
                   {lang === "fr" ? post.descriptionFr : post.description}
                 </p>
-                <span className="inline-flex items-center gap-1.5 mt-4 text-[10px] uppercase tracking-widest text-accent/70 group-hover:text-accent font-semibold transition-colors duration-200">
+                <span className="inline-flex items-center gap-1.5 mt-4 text-[10px] uppercase tracking-widest text-accent font-semibold transition-colors duration-200">
                   {lang === "fr" ? "Lire" : "Read"}
                   <svg
                     className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5"

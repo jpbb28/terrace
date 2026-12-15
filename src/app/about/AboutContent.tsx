@@ -67,7 +67,7 @@ export default function AboutContent() {
               href="https://www.mtlblog.com/montreal-restaurants-terrasses-map"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block mt-2 text-sm font-medium text-accent hover:underline"
+              className="inline-block mt-2 text-sm font-medium text-accent underline underline-offset-2"
             >
               MTL Blog, mai 2026
             </a>
@@ -104,7 +104,7 @@ export default function AboutContent() {
 
           <p>
             Pour ajouter une terrasse manquante, utilise{" "}
-            <Link href="/submit" className="text-accent hover:underline">
+            <Link href="/submit" className="text-accent underline underline-offset-2">
               le formulaire de suggestion
             </Link>
             . Pour corriger quelque chose sur une fiche existante (mauvais
@@ -186,7 +186,7 @@ export default function AboutContent() {
             href="https://www.mtlblog.com/montreal-restaurants-terrasses-map"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block mt-2 text-sm font-medium text-accent hover:underline"
+            className="inline-block mt-2 text-sm font-medium text-accent underline underline-offset-2"
           >
             MTL Blog, May 2026
           </a>
@@ -221,7 +221,7 @@ export default function AboutContent() {
 
         <p>
           To add a missing terrace, use{" "}
-          <Link href="/submit" className="text-accent hover:underline">
+          <Link href="/submit" className="text-accent underline underline-offset-2">
             the suggest form
           </Link>
           . To correct something on an existing listing (wrong hours, closed

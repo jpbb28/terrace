@@ -241,9 +241,10 @@ export default function FilterBar({
             <input
               type="text"
               placeholder={t.searchPlaceholder}
+              aria-label={t.searchPlaceholder}
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              className={`w-full pl-9 py-2.5 bg-transparent text-[16px] text-foreground placeholder:text-muted-light focus:outline-none transition-all ${search ? "pr-8" : "pr-3"}`}
+              className={`w-full pl-9 py-2.5 bg-transparent text-[16px] text-foreground placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-lg transition-all ${search ? "pr-8" : "pr-3"}`}
             />
             {search && (
               <button
@@ -319,9 +320,10 @@ export default function FilterBar({
         <input
           type="text"
           placeholder={t.searchPlaceholder}
+          aria-label={t.searchPlaceholder}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className={`w-full pl-9 py-2.5 bg-white/60 border border-border rounded-xl text-[16px] md:text-sm text-foreground placeholder:text-muted-light focus:outline-none focus:border-accent focus:bg-white/80 focus:shadow-sm transition-all ${search ? "pr-8" : "pr-3"}`}
+          className={`w-full pl-9 py-2.5 bg-white/60 border border-border rounded-xl text-[16px] md:text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 focus:bg-white/80 focus:shadow-sm transition-all ${search ? "pr-8" : "pr-3"}`}
         />
         {search && (
           <button

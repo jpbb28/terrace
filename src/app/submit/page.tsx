@@ -270,7 +270,7 @@ function SubmitPageContent() {
             If the problem persists, email us at{" "}
             <a
               href="mailto:hello@terrasseseason.com"
-              className="text-accent hover:underline"
+              className="text-accent underline underline-offset-2"
             >
               hello@terrasseseason.com
             </a>
@@ -362,7 +362,7 @@ function SubmitPageContent() {
             Other questions?{" "}
             <a
               href="mailto:hello@terrasseseason.com"
-              className="text-accent hover:underline"
+              className="text-accent underline underline-offset-2"
             >
               hello@terrasseseason.com
             </a>
@@ -415,7 +415,7 @@ function SubmitPageContent() {
                   </select>
                 </Field>
 
-                <Field label={t.terraceTypeLabel}>
+                <Field label={t.terraceTypeLabel} group>
                   <div className="flex flex-col gap-2 pt-1">
                     {terraceTypes.map((tt) => (
                       <label
@@ -552,7 +552,7 @@ function SubmitPageContent() {
                   ? t.uploadPhotos
                   : t.filesSelected(images.length)}
               </span>
-              <span className="text-xs text-muted/60">{t.photoHint}</span>
+              <span className="text-xs text-muted">{t.photoHint}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -731,20 +731,37 @@ export default function SubmitPage() {
 function Field({
   label,
   required,
+  group,
   children,
 }: {
   label: string;
   required?: boolean;
+  group?: boolean;
   children: React.ReactNode;
 }) {
+  const text = (
+    <>
+      {label}
+      {required && (
+        <span className="text-accent ml-0.5" aria-hidden="true">
+          *
+        </span>
+      )}
+    </>
+  );
+  if (group) {
+    return (
+      <fieldset>
+        <legend className="block text-xs text-muted mb-1.5">{text}</legend>
+        {children}
+      </fieldset>
+    );
+  }
   return (
-    <div>
-      <label className="block text-xs text-muted mb-1.5">
-        {label}
-        {required && <span className="text-accent ml-0.5">*</span>}
-      </label>
+    <label className="block">
+      <span className="block text-xs text-muted mb-1.5">{text}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
@@ -771,4 +788,4 @@ function Checkbox({
 }
 
 const inputClass =
-  "w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-accent transition-colors";
+  "w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors";

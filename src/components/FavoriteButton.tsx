@@ -26,7 +26,7 @@ export default function FavoriteButton({
   const color = saved
     ? "text-accent"
     : overlay
-      ? "text-foreground/55 hover:text-accent"
+      ? "text-foreground/70 hover:text-accent"
       : "text-muted hover:text-accent";
 
   return (

@@ -17,7 +17,9 @@ export default function BlogIndexFr() {
       />
       <div className="min-h-screen bg-background">
         <SiteNav back="/fr" pageLang="fr" altHref="/blog" />
-        <BlogIndexContent />
+        <main>
+          <BlogIndexContent />
+        </main>
       </div>
     </>
   );

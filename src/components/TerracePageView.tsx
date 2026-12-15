@@ -299,217 +299,223 @@ export default function TerracePageView({
           backLabelFr={ui.back}
         />
 
-        {/* Hero photo */}
-        {terrace.photos[0] ? (
-          <div className="relative w-full h-64 md:h-[420px]">
-            <Image
-              src={terrace.photos[0]}
-              alt={
-                lang === "fr"
-                  ? `${terrace.name} – terrasse extérieure à ${nb}, Montréal`
-                  : `${terrace.name} – outdoor terrace in ${nb}, Montréal`
-              }
-              fill
-              className="object-cover"
-              priority
-              sizes="100vw"
-            />
-          </div>
-        ) : (
-          <div className="w-full h-48 bg-gradient-to-br from-warm-soft via-accent-soft to-olive-soft" />
-        )}
-
-        {/* Content */}
-        <div className="max-w-2xl mx-auto px-5 py-8">
-          <p className="text-[11px] uppercase tracking-widest text-accent font-medium mb-2">
-            {nb} · Montréal
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl font-bold leading-tight mb-1">
-            {terrace.name}
-          </h1>
-          <p className="text-sm text-foreground/50 mb-3">{subtitle}</p>
-          <p className="text-sm text-muted mb-6 flex items-center gap-1.5">
-            <svg
-              className="w-3.5 h-3.5 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+        <main>
+          {/* Hero photo */}
+          {terrace.photos[0] ? (
+            <div className="relative w-full h-64 md:h-[420px]">
+              <Image
+                src={terrace.photos[0]}
+                alt={
+                  lang === "fr"
+                    ? `${terrace.name} – terrasse extérieure à ${nb}, Montréal`
+                    : `${terrace.name} – outdoor terrace in ${nb}, Montréal`
+                }
+                fill
+                className="object-cover"
+                priority
+                sizes="100vw"
               />
-              <path
-                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {terrace.address}, Montréal, QC
-          </p>
-
-          <p className="font-reading text-base text-foreground/80 leading-relaxed mb-4">
-            {primary}
-          </p>
-
-          {secondary && (
-            <p className="font-reading text-sm text-foreground/50 leading-relaxed mb-8 italic">
-              {secondary}
-            </p>
+            </div>
+          ) : (
+            <div className="w-full h-48 bg-gradient-to-br from-warm-soft via-accent-soft to-olive-soft" />
           )}
 
-          {!secondary && <div className="mb-8" />}
+          {/* Content */}
+          <div className="max-w-2xl mx-auto px-5 py-8">
+            <p className="text-[11px] uppercase tracking-widest text-accent font-medium mb-2">
+              {nb} · Montréal
+            </p>
+            <h1 className="font-display text-3xl md:text-4xl font-bold leading-tight mb-1">
+              {terrace.name}
+            </h1>
+            <p className="text-sm text-foreground/70 mb-3">{subtitle}</p>
+            <p className="text-sm text-muted mb-6 flex items-center gap-1.5">
+              <svg
+                className="w-3.5 h-3.5 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {terrace.address}, Montréal, QC
+            </p>
 
-          {/* Info grid */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            {terrace.cuisineType && (
-              <InfoItem
-                label={ui.cuisine}
-                value={cuisineLabel(terrace, lang)}
-              />
-            )}
-            {terrace.terraceType?.length ? (
-              <InfoItem
-                label={ui.type}
-                value={typeLabels(terrace, lang).join(", ")}
-              />
-            ) : null}
-            {terrace.capacity ? (
-              <InfoItem
-                label={ui.capacity}
-                value={`${terrace.capacity} ${ui.seats}`}
-              />
-            ) : null}
-          </div>
+            <p className="font-reading text-base text-foreground/80 leading-relaxed mb-4">
+              {primary}
+            </p>
 
-          {/* Hours */}
-          {schedule.length > 0 && (
-            <div className="mb-6 p-4 rounded-xl bg-foreground/[0.03] border border-border">
-              <p className="text-[10px] uppercase tracking-wider text-muted mb-2.5 font-medium">
-                {ui.terraceHours}
+            {secondary && (
+              <p className="font-reading text-sm text-foreground/70 leading-relaxed mb-8 italic">
+                {secondary}
               </p>
-              <div className="space-y-1">
-                {schedule.map(({ dayName, hours }) => (
-                  <div
-                    key={dayName}
-                    className="flex justify-between gap-4 text-sm"
+            )}
+
+            {!secondary && <div className="mb-8" />}
+
+            {/* Info grid */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              {terrace.cuisineType && (
+                <InfoItem
+                  label={ui.cuisine}
+                  value={cuisineLabel(terrace, lang)}
+                />
+              )}
+              {terrace.terraceType?.length ? (
+                <InfoItem
+                  label={ui.type}
+                  value={typeLabels(terrace, lang).join(", ")}
+                />
+              ) : null}
+              {terrace.capacity ? (
+                <InfoItem
+                  label={ui.capacity}
+                  value={`${terrace.capacity} ${ui.seats}`}
+                />
+              ) : null}
+            </div>
+
+            {/* Hours */}
+            {schedule.length > 0 && (
+              <div className="mb-6 p-4 rounded-xl bg-foreground/[0.03] border border-border">
+                <p className="text-[10px] uppercase tracking-wider text-muted mb-2.5 font-medium">
+                  {ui.terraceHours}
+                </p>
+                <div className="space-y-1">
+                  {schedule.map(({ dayName, hours }) => (
+                    <div
+                      key={dayName}
+                      className="flex justify-between gap-4 text-sm"
+                    >
+                      <span className="text-foreground/70">{dayName}</span>
+                      <span className="text-foreground/80">{hours}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] text-muted italic mt-3 pt-3 border-t border-border">
+                  {t.terraceHoursNote}
+                </p>
+              </div>
+            )}
+            {!schedule.length && terrace.openingHours && (
+              <div className="mb-6 p-4 rounded-xl bg-foreground/[0.03] border border-border">
+                <p className="text-[10px] uppercase tracking-wider text-muted mb-1 font-medium">
+                  {ui.hours}
+                </p>
+                <p className="text-sm text-foreground/80">
+                  {terrace.openingHours}
+                </p>
+              </div>
+            )}
+
+            {/* Features */}
+            {features.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-8">
+                {features.map((f) => (
+                  <span
+                    key={f}
+                    className="text-xs px-3 py-1.5 rounded-full bg-accent-soft text-accent font-medium border border-accent/15"
                   >
-                    <span className="text-foreground/60">{dayName}</span>
-                    <span className="text-foreground/80">{hours}</span>
-                  </div>
+                    {f}
+                  </span>
                 ))}
               </div>
-              <p className="text-[11px] text-muted italic mt-3 pt-3 border-t border-border">
-                {t.terraceHoursNote}
-              </p>
-            </div>
-          )}
-          {!schedule.length && terrace.openingHours && (
-            <div className="mb-6 p-4 rounded-xl bg-foreground/[0.03] border border-border">
-              <p className="text-[10px] uppercase tracking-wider text-muted mb-1 font-medium">
-                {ui.hours}
-              </p>
-              <p className="text-sm text-foreground/80">
-                {terrace.openingHours}
-              </p>
-            </div>
-          )}
+            )}
 
-          {/* Features */}
-          {features.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-8">
-              {features.map((f) => (
-                <span
-                  key={f}
-                  className="text-xs px-3 py-1.5 rounded-full bg-accent-soft text-accent font-medium border border-accent/15"
-                >
-                  {f}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* CTAs */}
-          <div className="flex flex-wrap gap-3 pb-8 border-b border-border mb-6">
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${terrace.name} ${terrace.address}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm text-muted hover:text-foreground border border-border rounded-xl transition-colors"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-              </svg>
-              {ui.googleMaps}
-            </a>
-            {terrace.website && (
+            {/* CTAs */}
+            <div className="flex flex-wrap gap-3 pb-8 border-b border-border mb-6">
               <a
-                href={terrace.website}
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${terrace.name} ${terrace.address}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-white text-sm font-medium rounded-xl hover:bg-accent-hover transition-colors shadow-sm"
-              >
-                {ui.visitWebsite}
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            )}
-            {terrace.phone && (
-              <a
-                href={`tel:${terrace.phone}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-sm text-muted hover:text-foreground border border-border rounded-xl transition-colors"
               >
                 <svg
                   className="w-4 h-4"
-                  fill="none"
                   viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
+                  fill="currentColor"
                 >
-                  <path
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                 </svg>
-                {ui.call}
+                {ui.googleMaps}
               </a>
-            )}
-          </div>
+              {terrace.website && (
+                <a
+                  href={terrace.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-white text-sm font-medium rounded-xl hover:bg-accent-hover transition-colors shadow-sm"
+                >
+                  {ui.visitWebsite}
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+              )}
+              {terrace.phone && (
+                <a
+                  href={`tel:${terrace.phone}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm text-muted hover:text-foreground border border-border rounded-xl transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {ui.call}
+                </a>
+              )}
+            </div>
 
-          <Link
-            href={`/?terrace=${terrace.id}`}
-            className="inline-flex items-center gap-2 text-sm text-accent hover:underline font-medium"
-          >
-            {ui.viewOnMap}
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
+            <Link
+              href={`/?terrace=${terrace.id}`}
+              className="inline-flex items-center gap-2 text-sm text-accent hover:underline font-medium"
             >
-              <path
-                d="M9 5l7 7-7 7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-        </div>
+              {ui.viewOnMap}
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  d="M9 5l7 7-7 7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -537,7 +537,8 @@ export default function Home() {
                 placeholder={t.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 text-sm bg-transparent outline-none text-foreground placeholder:text-muted-light min-w-0"
+                aria-label={t.searchPlaceholder}
+                className="flex-1 text-sm bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-md text-foreground placeholder:text-muted min-w-0"
               />
               {search && (
                 <button

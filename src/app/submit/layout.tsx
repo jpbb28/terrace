@@ -12,5 +12,5 @@ export default function SubmitLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <main>{children}</main>;
 }

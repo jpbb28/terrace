@@ -43,7 +43,9 @@ export default function FaqPage() {
       />
       <div className="min-h-screen bg-background">
         <SiteNav pageLang="en" altHref="/fr/faq" />
-        <FaqContent />
+        <main>
+          <FaqContent />
+        </main>
       </div>
     </>
   );

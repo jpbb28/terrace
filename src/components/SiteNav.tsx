@@ -69,9 +69,9 @@ export default function SiteNav({
             <Logo className="w-7 h-7 shrink-0" />
           </div>
           <div className="text-center">
-            <h1 className="font-display text-lg font-bold tracking-tight leading-none group-hover:text-accent transition-colors">
+            <p className="font-display text-lg font-bold tracking-tight leading-none group-hover:text-accent transition-colors">
               Terrasse Season
-            </h1>
+            </p>
             <p className="text-[10px] text-muted tracking-wide mt-0.5">
               {effLang === "fr"
                 ? "Le guide des terrasses de Montréal"
@@ -139,14 +139,14 @@ export default function SiteNav({
       </header>
 
       {/* Mobile bar — mirrors the homepage mobile header row */}
-      <div className="md:hidden px-4 pt-3 pb-2 bg-background border-b border-border">
+      <header className="md:hidden px-4 pt-3 pb-2 bg-background border-b border-border">
         <div className="flex items-center justify-between">
           <Link href={home} className="flex items-center gap-2">
             <Logo className="w-6 h-6 shrink-0" />
             <div className="text-center">
-              <h1 className="font-display text-base font-bold tracking-tight leading-none">
+              <p className="font-display text-base font-bold tracking-tight leading-none">
                 Terrasse Season
-              </h1>
+              </p>
               <p className="text-[9px] text-muted tracking-wide mt-0.5">
                 {effLang === "fr"
                   ? "Les terrasses de Montréal"
@@ -179,7 +179,7 @@ export default function SiteNav({
             />
           </div>
         </div>
-      </div>
+      </header>
     </>
   );
 }

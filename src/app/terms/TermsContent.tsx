@@ -210,7 +210,7 @@ export default function TermsContent() {
             intended for informational purposes only. Hours data is sourced from
             Google Places API. If you believe information about your
             establishment is incorrect, please{" "}
-            <Link href="/submit" className="text-accent hover:underline">
+            <Link href="/submit" className="text-accent underline underline-offset-2">
               submit a correction
             </Link>
             .
