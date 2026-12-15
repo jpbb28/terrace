@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { useLang } from "@/lib/LanguageContext";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Terrace } from "@/lib/types";
@@ -38,6 +39,26 @@ function createIcon(active: boolean, name: string) {
     iconAnchor: [18, 36],
     popupAnchor: [0, -36],
   });
+}
+
+// The pins stay clickable with a mouse or finger, but are left out of the Tab order and hidden from
+// screen readers: the list beside the map has the same terraces, so keyboard and screen-reader users
+// get them there instead of 217 tab stops.
+function MapA11y() {
+  const map = useMap();
+  const { lang } = useLang();
+  useEffect(() => {
+    const el = map.getContainer();
+    el.setAttribute("role", "region");
+    el.setAttribute(
+      "aria-label",
+      lang === "fr"
+        ? "Carte des terrasses (la liste contient les mêmes terrasses)"
+        : "Map of terraces (the list has the same places)",
+    );
+    map.getPane("markerPane")?.setAttribute("aria-hidden", "true");
+  }, [map, lang]);
+  return null;
 }
 
 function UserDot({ position }: { position: [number, number] }) {
@@ -445,6 +466,7 @@ export default function Map({
         flyTrigger={flyTrigger}
         panelOffset={panelOffset}
       />
+      <MapA11y />
       {userPosition && <UserDot position={userPosition} />}
       {validTerraces.map((t) => (
         <Marker
@@ -454,6 +476,7 @@ export default function Map({
           eventHandlers={{ click: () => onSelect?.(t.id) }}
           title={t.name}
           alt={t.name}
+          keyboard={false}
           zIndexOffset={
             selectedId === t.id ? 1000 : hoveredId === t.id ? 500 : 0
           }

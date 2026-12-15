@@ -68,6 +68,7 @@ Checked with axe-core in Chrome on every page type, desktop and phone. Keep it p
 - **Form fields are labelled.** `Field` in /submit wraps its control in a `<label>` (pass `group` for a set of checkboxes: it becomes a `fieldset`/`legend`). `HoursEditor`'s switches, time selects and pills carry `aria-label`s with the day's name. Search boxes have an `aria-label`.
 - **No controls inside the card button.** `TerraceCard`'s "Submit one" photo link sits in an overlay beside the button (a link inside a button is invalid and breaks screen readers).
 - **Focus is visible.** Anything with `outline-none` needs `focus-visible:ring-2 focus-visible:ring-accent/40` or a focus border.
+- **Map pins are mouse/touch only.** Markers use `keyboard={false}` and the marker pane is `aria-hidden` (`MapA11y` in `Map.tsx`); the map container is a `region` named "Map of terraces (the list has the same places)". The list beside the map is the keyboard and screen-reader route to the same terraces, so 217 pins aren't 217 tab stops. Keep the list and the map showing the same terraces.
 
 ## Key Decisions
 
