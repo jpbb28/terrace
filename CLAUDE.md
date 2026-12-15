@@ -69,6 +69,7 @@ Checked with axe-core in Chrome on every page type, desktop and phone. Keep it p
 - **No controls inside the card button.** `TerraceCard`'s "Submit one" photo link sits in an overlay beside the button (a link inside a button is invalid and breaks screen readers).
 - **Focus is visible.** Anything with `outline-none` needs `focus-visible:ring-2 focus-visible:ring-accent/40` or a focus border.
 - **Map pins are mouse/touch only.** Markers use `keyboard={false}` and the marker pane is `aria-hidden` (`MapA11y` in `Map.tsx`); the map container is a `region` named "Map of terraces (the list has the same places)". The list beside the map is the keyboard and screen-reader route to the same terraces, so 217 pins aren't 217 tab stops. Keep the list and the map showing the same terraces.
+- **Accessibility statement** is the "Is the site accessible?" entry on `/faq` and `/fr/faq` (`FaqContent.tsx`, anchor `#accessibility`), hardcoded beside the contact entry so it stays out of the FAQPage JSON-LD. It names the map-pin limitation; update it if that changes.
 
 ## Key Decisions
 

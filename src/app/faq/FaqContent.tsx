@@ -44,6 +44,25 @@ export default function FaqContent() {
             )}
           </div>
         ))}
+        <div id="accessibility" className="py-6 border-b border-border">
+          <h2 className="font-semibold text-foreground mb-2 text-base">
+            {lang === "fr"
+              ? "Le site est-il accessible?"
+              : "Is the site accessible?"}
+          </h2>
+          <p className="text-sm text-foreground/70 leading-relaxed">
+            {lang === "fr"
+              ? "On vise la norme WCAG 2.2 niveau AA, la référence pour les sites accessibles. On vérifie chaque page avec des outils automatisés et au clavier. Les épingles de la carte se cliquent à la souris ou au doigt seulement; la liste à côté contient les mêmes terrasses. Si quelque chose ne fonctionne pas pour toi, écris-nous à "
+              : "We aim to meet WCAG 2.2 level AA, the standard for accessible websites. We check every page with automated tools and by keyboard. The map pins work with a mouse or touch only; the list next to the map has the same terraces. If something doesn't work for you, email "}
+            <a
+              href="mailto:hello@terrasseseason.com"
+              className="text-accent underline underline-offset-2 font-medium"
+            >
+              hello@terrasseseason.com
+            </a>
+            {lang === "fr" ? " et on va le corriger." : " and we'll fix it."}
+          </p>
+        </div>
         <div className="py-6 border-b border-border">
           <h2 className="font-semibold text-foreground mb-2 text-base">
             {lang === "fr" ? "Comment vous joindre?" : "How do I get in touch?"}
