@@ -9,6 +9,7 @@ Discover every terrace and patio in Montreal.
 
 **Production URL**: https://terrasseseason.com
 **Hosting**: Vercel (migrated from Netlify)
+**Misspelled domain**: terraceseason.com (one "s") 301-redirects to terrasseseason.com, keeping the path and query string, through a Cloudflare Redirect Rule on its own zone (set 2026-12-22). Its DNS still points at the deleted Netlify site, which doesn't matter because the redirect runs first. `netlify.toml` is left over from the Netlify days and no longer does anything.
 
 ## Tech Stack
 

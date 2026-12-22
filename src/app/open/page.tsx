@@ -135,6 +135,8 @@ export default function OpenPage() {
   const [dateMode, setDateMode] = useState<"today" | "date">("today");
   const [customDate, setCustomDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Toast that fires after a successful submission. `terraceName`/`terraceId`
   // identify which submission it's for (so the Withdraw button knows what to
@@ -237,8 +239,9 @@ export default function OpenPage() {
     }
 
     fetch("/api/open-reports")
-      .then((r) => r.json())
-      .then(setData);
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(setData)
+      .catch(() => setLoadFailed(true));
   }, []);
 
   useEffect(() => {
@@ -300,18 +303,25 @@ export default function OpenPage() {
     if (dateMode === "date" && !customDate) return;
 
     setSubmitting(true);
-    const res = await fetch("/api/season-dates", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        terraceId: formTerrace.id,
-        openingDate,
-        submitterId: getOrCreateSubmitterId(),
-      }),
-    });
+    setSubmitFailed(false);
+    let token: string | undefined;
+    let ok = false;
+    try {
+      const res = await fetch("/api/season-dates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          terraceId: formTerrace.id,
+          openingDate,
+          submitterId: getOrCreateSubmitterId(),
+        }),
+      });
+      ok = res.ok;
+      if (ok) ({ token } = await res.json());
+    } catch {}
 
-    if (res.ok) {
-      const { token } = await res.json();
+    if (!ok) setSubmitFailed(true);
+    if (ok) {
       const tid = formTerrace.id;
       const tname = formTerrace.name;
 
@@ -385,12 +395,16 @@ export default function OpenPage() {
       return;
     }
 
-    const res = await fetch(
-      `/api/season-dates?token=${encodeURIComponent(token)}`,
-      { method: "DELETE" },
-    );
+    let ok = false;
+    try {
+      const res = await fetch(
+        `/api/season-dates?token=${encodeURIComponent(token)}`,
+        { method: "DELETE" },
+      );
+      ok = res.ok;
+    } catch {}
 
-    if (res.ok) {
+    if (ok) {
       // Re-read the live list. A pending submission was never in it, and if
       // an approved one was withdrawn the server has recomputed (or removed)
       // the row, so dropping the terrace locally would hide a real record.
@@ -922,6 +936,23 @@ export default function OpenPage() {
             );
           };
 
+          if (!data && loadFailed) {
+            return (
+              <p role="alert" className="text-sm text-foreground/80 mb-12">
+                {lang === "fr"
+                  ? "Impossible de charger la liste. Vérifiez votre connexion, puis "
+                  : "Couldn't load the list. Check your connection, then "}
+                <button
+                  onClick={() => window.location.reload()}
+                  className="text-accent underline underline-offset-2 cursor-pointer"
+                >
+                  {lang === "fr" ? "réessayez" : "try again"}
+                </button>
+                .
+              </p>
+            );
+          }
+
           if (!data) {
             return (
               <div className="space-y-3 mb-12">
@@ -1227,6 +1258,13 @@ export default function OpenPage() {
               >
                 {submitting ? "…" : lang === "fr" ? "Soumettre" : "Submit"}
               </button>
+              {submitFailed && (
+                <p role="alert" className="text-sm text-accent mt-2">
+                  {lang === "fr"
+                    ? "L'envoi a échoué. Vérifiez votre connexion et réessayez."
+                    : "That didn't go through. Check your connection and try again."}
+                </p>
+              )}
             </>
           )}
         </div>
